@@ -25,15 +25,28 @@
 - ![Стартовая страница nginx в браузере, адрес localhost:80](images/part1_nginx_browser.png)
 ---
 
-## Part 2. (название второй части)
+## Part 2. Операции с контейнером
 
-- (описание выполненного шага)
-- ...
+- Выполнена команда `docker exec 1c27ac410cf5 cat /etc/nginx/nginx.conf` для чтения конфигурации nginx внутри контейнера.
+- Создан локальный файл `nginx.conf`, в котором добавлен блок `location /status { stub_status; }`.
+- С помощью `docker cp nginx.conf 1c27ac410cf5:/etc/nginx/nginx.conf` файл скопирован в контейнер.
+- Перезапущен nginx внутри контейнера: `docker exec 1c27ac410cf5 nginx -s reload`.
+- Страница статуса доступна по адресу `http://localhost:80/status`.
+- Контейнер экспортирован в файл `container.tar` командой `docker export 1c27ac410cf5 -o container.tar`.
+- Контейнер остановлен: `docker stop 1c27ac410cf5`.
+- Попытка удалить образ nginx без удаления контейнера: `docker rmi nginx` – ошибка (образ используется контейнером).
+- Остановленный контейнер удалён: `docker rm 1c27ac410cf5`.
+- Из файла `container.tar` создан образ `my-nginx` через `docker import container.tar my-nginx`.
+- На основе образа `my-nginx` запущен контейнер с пробросом портов: `docker run -d -p 80:80 -p 443:443 my-nginx nginx -g "daemon off;"`.
+- Проверена доступность страницы статуса по адресу `http://localhost:80/status` – работает.
 
 **Скриншоты:**
-- (скриншот 3) ...
-
----
+- ![Чтение оригинального nginx.conf и создание локального файла с location /status](images/part2_cat_and_create_conf.png)
+- ![Копирование файла в контейнер и перезапуск nginx](images/part2_cp_and_reload.png)
+- ![Экспорт контейнера, остановка, неудачная попытка rmi, удаление контейнера](images/part2_export_stop_rmi.png)
+- ![Импорт образа и запуск нового контейнера](images/part2_import_run.png)
+- ![Содержимое созданного файла nginx.conf](images/part2_nginx_conf_content.png)
+- ![Страница статуса nginx по адресу localhost:80/status](images/part2_status_page.png)
 
 ## Part 3. Собственный веб-сервер
 
