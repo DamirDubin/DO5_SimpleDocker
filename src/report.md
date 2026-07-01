@@ -48,15 +48,20 @@
 - ![Содержимое созданного файла nginx.conf](images/part2_nginx_conf_content.png)
 - ![Страница статуса nginx по адресу localhost:80/status](images/part2_status_page.png)
 
-## Part 3. Собственный веб-сервер
+## Part 3. Мини веб-сервер
 
-- (описание шагов по созданию веб-сервера)
-- Исходные файлы размещены в `src/server`
+- Написан мини-сервер на C с использованием библиотеки FastCGI (`server.c`), возвращающий страницу с текстом "Hello, World!".
+- Скомпилирован исполняемый файл `server`: `gcc -o server server.c -lfcgi`.
+- Мини-сервер запущен через `spawn-fcgi` на порту 8080: `spawn-fcgi -p 8080 -n ./server`.
+- Написан конфигурационный файл `nginx.conf` (расположен в `./nginx/nginx.conf`) с проксированием запросов с порта 81 на `127.0.0.1:8080`.
+- Nginx запущен локально с этим конфигурационным файлом: `sudo nginx -c $(pwd)/nginx.conf`.
+- Проверено: в браузере по адресу `http://localhost:81` отображается страница с надписью "Hello, World!".
 
 **Скриншоты:**
-- (скриншот 4) ...
-
----
+- ![Исходный код server.c](images/part3_server_c.png)
+- ![Компиляция мини-сервера и его запуск через spawn-fcgi](images/part3_compile_and_spawn.png)
+- ![Содержимое файла nginx.conf для проксирования](images/part3_nginx_conf.png)
+- ![Страница Hello, World! в браузере по адресу localhost:81](images/part3_hello_world.png)
 
 ## Part 4. Докерфайл для образа (назначение)
 
