@@ -86,15 +86,31 @@
 - ![Страница Hello, World! на localhost:81](images/part4_hello_world.png)
 - ![Страница статуса nginx на localhost:81/status](images/part4_status.png)
 
-## Part 5. Докерфайл для образа (назначение)
+## Part 5. Dockle
 
-- (описание создания Dockerfile)
-- Итоговый Dockerfile загружен в `src/`
+- Установлен Dockle.
+- Проведено сканирование исходного образа `my-nginx-server:latest`:
+  - FATAL: CIS-DI-0010 (хранение ключей в ENV — особенность базового образа nginx).
+  - WARN: CIS-DI-0001 (пользователь root).
+  - WARN: DKL-DI-0006 (использован тег latest).
+  - INFO: CIS-DI-0006 (отсутствует HEALTHCHECK).
+  - INFO: CIS-DI-0008 (наличие setuid/setgid файлов).
+- Исправлен Dockerfile:
+  - Базовый образ: `nginx:1.27` вместо `latest`.
+  - Создан непривилегированный пользователь `nginx-user`, добавлен `USER nginx-user`.
+  - Добавлен `HEALTHCHECK` с проверкой через `curl`.
+  - Удалены setuid/setgid биты: `find / -perm /6000 -type f -exec chmod a-s {} \;`.
+  - Добавлен пакет `libc6-dev` для корректной компиляции.
+- Образ пересобран с тегом `v1.0` (вместо `latest`): `docker build --no-cache -t my-nginx-server:v1.0 .`
+- Проведено повторное сканирование с флагами `--accept-key NGINX_GPGKEYS --accept-key NGINX_GPGKEY_PATH`:
+  - FATAL, WARN отсутствуют.
+  - Осталось только INFO CIS-DI-0005 (Content trust) — настройка клиента Docker, не относится к образу.
+- Контейнер запущен, страницы `http://localhost:81` и `http://localhost:81/status` работают.
 
 **Скриншоты:**
-- (скриншот 6) ...
-
----
+- ![Результаты dockle до исправлений](images/part5_dockle_before.png)
+- ![Исправленный Dockerfile](images/part5_dockerfile_fixed.png)
+- ![Результаты dockle после исправлений](images/part5_dockle_after.png)
 
 ## Part 6. Docker Compose
 
