@@ -63,15 +63,28 @@
 - ![Содержимое файла nginx.conf для проксирования](images/part3_nginx_conf.png)
 - ![Страница Hello, World! в браузере по адресу localhost:81](images/part3_hello_world.png)
 
-## Part 4. Докерфайл для образа (назначение)
+## Part 4. Свой докер
 
-- (описание создания Dockerfile)
-- Итоговый Dockerfile загружен в `src/`
+- Написан Dockerfile на основе `nginx:latest`, который:
+  - Устанавливает gcc, spawn-fcgi, libfcgi-dev и собирает мини-сервер из `server.c`.
+  - Копирует собранный сервер в `/app/server`.
+  - Копирует `nginx.conf` в `/etc/nginx/nginx.conf`. 
+  - Запускает spawn-fcgi и nginx через entrypoint.sh.
+- Создан `entrypoint.sh` для одновременного запуска spawn-fcgi и nginx.
+- Образ собран: `docker build -t my-nginx-server:latest .`
+- Проверка `docker images` — образ `my-nginx-server:latest` присутствует.
+- Контейнер запущен с маппингом порта 80 и папки `./nginx` в `/etc/nginx`: `docker run -d -p 81:80 -v ${PWD}/server/nginx:/etc/nginx my-nginx-server:latest`
+- По адресу `http://localhost:81` отображается "Hello, World!".
+- В `nginx.conf` добавлен `location /status { stub_status; }`.
+- Образ пересобран, контейнер перезапущен — страница статуса доступна по `http://localhost:81/status`.
 
 **Скриншоты:**
-- (скриншот 5) ...
-
----
+- ![Содержимое Dockerfile](images/part4_dockerfile.png)
+- ![Содержимое entrypoint.sh](images/part4_entrypoint.png)
+- ![Сборка образа docker build](images/part4_build.png)
+- ![Запуск контейнера с маппингом портов и тома](images/part4_run.png)
+- ![Страница Hello, World! на localhost:81](images/part4_hello_world.png)
+- ![Страница статуса nginx на localhost:81/status](images/part4_status.png)
 
 ## Part 5. Докерфайл для образа (назначение)
 
