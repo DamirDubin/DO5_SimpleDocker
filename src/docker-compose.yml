@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  server:
+    image: my-nginx-server:v1.0
+    volumes:
+      - ./server/nginx:/etc/nginx
+    # Порты наружу не публикуем – работает только внутри сети compose
+
+  proxy:
+    build: ./proxy
+    ports:
+      - "80:8080"
+    depends_on:
+      - server

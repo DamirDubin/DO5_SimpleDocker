@@ -112,10 +112,24 @@
 - ![Исправленный Dockerfile](images/part5_dockerfile_fixed.png)
 - ![Результаты dockle после исправлений](images/part5_dockle_after.png)
 
-## Part 6. Docker Compose
+## Part 6. Базовый Docker Compose
 
-- (описание создания docker-compose.yml)
-- Файл `docker-compose.yml` и необходимые Dockerfile загружены в `src/`
+- Написан файл `docker-compose.yml` с двумя сервисами:
+  - `server` – образ `my-nginx-server:v1.0`, порты не публикуются, работает в сети compose, прослушивает порт 81 (изменён `nginx.conf`).
+  - `proxy` – собирается из `./proxy`, на основе `nginx:latest`, проксирует запросы с порта 8080 на `server:81`.
+- Порт 80 локальной машины замаплен на порт 8080 прокси-контейнера: `- "80:8080"`.
+- Все предыдущие контейнеры остановлены.
+- Проект собран и запущен: `docker compose build`, `docker compose up -d`.
+- При первом запуске контейнер `server` падал с ошибкой `Permission denied` на `/var/cache/nginx/client_temp`.
+  - Причина: отсутствие прав у пользователя `nginx-user` на служебные директории nginx.
+  - Решение: в Dockerfile добавлены инструкции `RUN chown -R nginx-user:nginx-user /var/cache/nginx /var/log/nginx /run`, образ пересобран (тег `v1.0`) и успешно запущен.
+- Проверена доступность:
+  - `http://localhost:80` – отдаётся страница "Hello, World!".
+  - `http://localhost:80/status` – отдаётся статус nginx.
 
 **Скриншоты:**
-- (скриншот 7) ...
+- ![Содержимое docker-compose.yml](images/part6_compose.png)
+- ![Содержимое proxy/Dockerfile и proxy/nginx.conf](images/part6_proxy_files.png)
+- ![Сборка и запуск docker compose](images/part6_build_up.png)
+- ![Страница Hello, World! на localhost:80](images/part6_hello.png)
+- ![Страница статуса на localhost:80/status](images/part6_status.png)

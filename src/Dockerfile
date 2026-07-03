@@ -19,6 +19,10 @@ RUN gcc -o /app/server /app/server.c -lfcgi && \
     rm /app/server.c && \
     chown -R nginx-user:nginx-user /app
 
+    
+# Даём права на служебные папки nginx
+RUN chown -R nginx-user:nginx-user /var/cache/nginx /var/log/nginx /run
+
 # Копируем конфиг nginx
 COPY server/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY server/nginx/fastcgi_params /etc/nginx/fastcgi_params
